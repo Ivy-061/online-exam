@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>教师端 - 在线考试系统</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="modeBanner" style="display:none;position:fixed;top:0;left:0;right:0;background:#faad14;color:#fff;text-align:center;padding:6px;font-size:13px;z-index:9999;"></div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="logo">在线考试系统</div>
+      <div class="menu">
+        <div class="menu-item active" data-tab="profile">个人信息</div>
+        <div class="menu-item" data-tab="courses">考试课程列表</div>
+        <div class="menu-item" data-tab="records">考试情况</div>
+      </div>
+      <div class="logout"><button class="btn btn-default" onclick="logout()">退出登录</button></div>
+    </div>
+    <div class="main">
+      <div class="main-header">
+        <h3 id="pageTitle">个人信息</h3>
+        <div class="user-info">欢迎您，<span id="userName"></span>（教师）</div>
+      </div>
+
+      <!-- 板块1：个人信息 -->
+      <div id="tab-profile" class="tab-content">
+        <div class="card">
+          <h4>个人信息</h4>
+          <div class="form-row"><label>姓名</label><input type="text" id="t_name"></div>
+          <div class="form-row"><label>性别</label>
+            <select id="t_gender"><option value="男">男</option><option value="女">女</option></select>
+          </div>
+          <div class="form-row"><label>手机号</label><input type="text" id="t_phone"></div>
+          <div class="form-row"><label>工号</label><input type="text" id="t_teacherNo" readonly></div>
+          <div class="form-row"><label>所在学院</label><input type="text" id="t_college"></div>
+          <div class="form-row"><label></label><button class="btn btn-primary" onclick="saveTeacher()">保存修改</button></div>
+        </div>
+        <div class="card">
+          <h4>教授课程</h4>
+          <div id="t_courseList"></div>
+        </div>
+      </div>
+
+      <!-- 板块2：考试课程列表 + 题目管理 -->
+      <div id="tab-courses" class="tab-content" style="display:none;">
+        <div id="courseListView">
+          <div class="card">
+            <h4>我的课程（点击进入管理考题）</h4>
+            <div class="course-grid" id="courseGrid"></div>
+          </div>
+        </div>
+        <div id="questionView" style="display:none;">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <h4 style="margin:0;" id="qCourseName">考题管理</h4>
+              <div>
+                <button class="btn btn-default" onclick="backToCourses()">← 返回课程列表</button>
+                <button class="btn btn-primary" onclick="openQuestionModal()">+ 新增题目</button>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>题型</th><th>题干</th><th>分值</th><th>正确答案</th><th>操作</th></tr></thead>
+              <tbody id="questionTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 板块3：考试情况 -->
+      <div id="tab-records" class="tab-content" style="display:none;">
+        <div class="card">
+          <h4>所有考生考试成绩</h4>
+          <table>
+            <thead><tr><th>姓名</th><th>学号</th><th>考试科目</th><th>成绩</th><th>考试时间</th><th>操作</th></tr></thead>
+            <tbody id="recordTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 题目编辑弹窗 -->
+  <div id="qModal" class="modal-mask" style="display:none;">
+    <div class="modal">
+      <h4 id="qModalTitle">新增题目</h4>
+      <input type="hidden" id="q_id">
+      <div class="form-row"><label>题型</label>
+        <select id="q_type" onchange="onTypeChange()">
+          <option value="single">单选题</option>
+          <option value="multiple">多选题</option>
+          <option value="judge">判断题</option>
+        </select>
+      </div>
+      <div class="form-row"><label>题干</label><input type="text" id="q_title"></div>
+      <div class="form-row"><label>选项A</label><input type="text" id="q_optA"></div>
+      <div class="form-row"><label>选项B</label><input type="text" id="q_optB"></div>
+      <div class="form-row" id="optC"><label>选项C</label><input type="text" id="q_optC"></div>
+      <div class="form-row" id="optD"><label>选项D</label><input type="text" id="q_optD"></div>
+      <div class="form-row"><label>正确答案</label><input type="text" id="q_answer" placeholder="单选填 A，多选填 A,C，判断填 A 或 B"></div>
+      <div class="form-row"><label>分值</label><input type="number" id="q_score" value="10"></div>
+      <div class="modal-footer">
+        <button class="btn btn-default" onclick="closeQuestionModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveQuestion()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 历史成绩弹窗 -->
+  <div id="historyModal" class="modal-mask" style="display:none;">
+    <div class="modal">
+      <h4 id="historyTitle">历史考试成绩</h4>
+      <table>
+        <thead><tr><th>序号</th><th>成绩</th><th>考试时间</th></tr></thead>
+        <tbody id="historyTbody"></tbody>
+      </table>
+      <div class="modal-footer"><button class="btn btn-default" onclick="document.getElementById('historyModal').style.display='none'">关闭</button></div>
+    </div>
+  </div>
+
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (!user || user.role !== 'teacher') { location.href = 'index.html'; }
+    let teacher = null;
+    let currentCourseId = null;
+
+    document.getElementById('userName').textContent = user.name;
+
+    // 菜单切换
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.onclick = () => {
+        document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        const tab = item.dataset.tab;
+        document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+        document.getElementById('tab-' + tab).style.display = 'block';
+        const titles = { profile: '个人信息', courses: '考试课程列表', records: '考试情况' };
+        document.getElementById('pageTitle').textContent = titles[tab];
+        if (tab === 'records') loadRecords();
+      };
+    });
+
+    function logout() { localStorage.removeItem('user'); location.href = 'index.html'; }
+
+    // 加载个人信息
+    (async function loadProfile() {
+      teacher = await API.getTeacherByAccount(user.accountId);
+      document.getElementById('t_name').value = teacher.name;
+      document.getElementById('t_gender').value = teacher.gender;
+      document.getElementById('t_phone').value = teacher.phone;
+      document.getElementById('t_teacherNo').value = teacher.teacherNo;
+      document.getElementById('t_college').value = teacher.college;
+      const courses = await API.getCoursesByTeacher(teacher.id);
+      document.getElementById('t_courseList').innerHTML = courses.length
+        ? courses.map(c => `<span class="tag tag-blue">${c.name}</span>`).join(' ')
+        : '<span class="muted">暂无授课</span>';
+      renderCourseGrid(courses);
+    })();
+
+    async function saveTeacher() {
+      teacher.name = document.getElementById('t_name').value;
+      teacher.gender = document.getElementById('t_gender').value;
+      teacher.phone = document.getElementById('t_phone').value;
+      teacher.college = document.getElementById('t_college').value;
+      await API.updateTeacher(teacher);
+      user.name = teacher.name; localStorage.setItem('user', JSON.stringify(user));
+      document.getElementById('userName').textContent = teacher.name;
+      alert('保存成功');
+    }
+
+    // 课程卡片
+    function renderCourseGrid(courses) {
+      document.getElementById('courseGrid').innerHTML = courses.map(c => `
+        <div class="course-card" onclick="enterCourse(${c.id},'${c.name}')">
+          <div class="c-name">${c.name}</div>
+          <div class="c-meta">点击进入管理考题</div>
+        </div>`).join('');
+    }
+
+    function enterCourse(id, name) {
+      currentCourseId = id;
+      document.getElementById('courseListView').style.display = 'none';
+      document.getElementById('questionView').style.display = 'block';
+      document.getElementById('qCourseName').textContent = name + ' - 考题管理';
+      loadQuestions();
+    }
+    function backToCourses() {
+      document.getElementById('questionView').style.display = 'none';
+      document.getElementById('courseListView').style.display = 'block';
+    }
+
+    async function loadQuestions() {
+      const list = await API.getQuestionsByCourse(currentCourseId);
+      const typeMap = { single: '单选', multiple: '多选', judge: '判断' };
+      document.getElementById('questionTbody').innerHTML = list.length ? list.map(q => `
+        <tr>
+          <td><span class="tag tag-blue">${typeMap[q.type] || q.type}</span></td>
+          <td>${q.title}</td>
+          <td>${q.score}</td>
+          <td>${q.answer}</td>
+          <td>
+            <button class="btn btn-default" onclick='editQuestion(${JSON.stringify(q)})'>编辑</button>
+            <button class="btn btn-danger" onclick="delQuestion(${q.id})">删除</button>
+          </td>
+        </tr>`).join('') : '<tr><td colspan="5" class="text-center muted">暂无题目，请点击右上角新增</td></tr>';
+    }
+
+    function onTypeChange() {
+      const t = document.getElementById('q_type').value;
+      document.getElementById('optC').style.display = (t === 'judge') ? 'none' : 'flex';
+      document.getElementById('optD').style.display = (t === 'judge') ? 'none' : 'flex';
+      if (t === 'judge') {
+        document.getElementById('q_optA').value = '正确';
+        document.getElementById('q_optB').value = '错误';
+      }
+    }
+    function openQuestionModal() {
+      document.getElementById('qModalTitle').textContent = '新增题目';
+      ['q_id','q_title','q_answer','q_optC','q_optD'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('q_type').value = 'single';
+      document.getElementById('q_optA').value = ''; document.getElementById('q_optB').value = '';
+      document.getElementById('q_score').value = 10;
+      onTypeChange();
+      document.getElementById('qModal').style.display = 'flex';
+    }
+    function editQuestion(q) {
+      const opts = parseOptions(q.options);
+      document.getElementById('qModalTitle').textContent = '编辑题目';
+      document.getElementById('q_id').value = q.id;
+      document.getElementById('q_type').value = q.type;
+      document.getElementById('q_title').value = q.title;
+      document.getElementById('q_optA').value = opts.A || '';
+      document.getElementById('q_optB').value = opts.B || '';
+      document.getElementById('q_optC').value = opts.C || '';
+      document.getElementById('q_optD').value = opts.D || '';
+      document.getElementById('q_answer').value = q.answer;
+      document.getElementById('q_score').value = q.score;
+      onTypeChange();
+      document.getElementById('qModal').style.display = 'flex';
+    }
+    function closeQuestionModal() { document.getElementById('qModal').style.display = 'none'; }
+    async function saveQuestion() {
+      const type = document.getElementById('q_type').value;
+      const opts = {};
+      opts.A = document.getElementById('q_optA').value;
+      opts.B = document.getElementById('q_optB').value;
+      if (type !== 'judge') {
+        if (document.getElementById('q_optC').value) opts.C = document.getElementById('q_optC').value;
+        if (document.getElementById('q_optD').value) opts.D = document.getElementById('q_optD').value;
+      }
+      const q = {
+        id: document.getElementById('q_id').value ? Number(document.getElementById('q_id').value) : null,
+        courseId: currentCourseId, type,
+        title: document.getElementById('q_title').value,
+        options: JSON.stringify(opts),
+        answer: document.getElementById('q_answer').value,
+        score: Number(document.getElementById('q_score').value),
+      };
+      if (!q.title || !q.answer) { alert('请填写题干和正确答案'); return; }
+      if (q.id) await API.updateQuestion(q); else await API.addQuestion(q);
+      closeQuestionModal(); loadQuestions();
+    }
+    async function delQuestion(id) {
+      if (!confirm('确定删除此题？')) return;
+      await API.deleteQuestion(id); loadQuestions();
+    }
+
+    // 考试情况
+    async function loadRecords() {
+      const list = await API.getAllExamRecords();
+      document.getElementById('recordTbody').innerHTML = list.length ? list.map(r => `
+        <tr>
+          <td>${r.studentName}</td>
+          <td>${r.studentNo}</td>
+          <td>${r.courseName}</td>
+          <td><span class="tag tag-green">${r.score}分</span></td>
+          <td>${r.examTime}</td>
+          <td><button class="btn btn-default" onclick="showHistory(${r.studentId},${r.courseId},'${r.studentName}','${r.courseName}')">查看历史</button></td>
+        </tr>`).join('') : '<tr><td colspan="6" class="text-center muted">暂无考试记录</td></tr>';
+    }
+    async function showHistory(studentId, courseId, sName, cName) {
+      const list = await API.getExamHistory(studentId, courseId);
+      document.getElementById('historyTitle').textContent = `${sName} - ${cName} 历次考试成绩（共${list.length}次）`;
+      document.getElementById('historyTbody').innerHTML = list.length ? list.map((r, i) => `
+        <tr><td>第${i + 1}次</td><td><span class="tag tag-green">${r.score}分</span></td><td>${r.examTime}</td></tr>
+      `).join('') : '<tr><td colspan="3" class="text-center muted">无记录</td></tr>';
+      document.getElementById('historyModal').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
