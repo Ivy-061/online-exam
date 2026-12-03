@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.online.exam.mapper.TeacherMapper">
+    <select id="findByAccountId" resultType="com.online.exam.entity.Teacher">
+        SELECT *
+        FROM teacher
+        WHERE account_id = #{accountId}
+    </select>
+
+    <update id="update" parameterType="com.online.exam.entity.Teacher">
+        UPDATE teacher
+        SET name = #{name},
+            gender = #{gender},
+            phone = #{phone},
+            teacher_no = #{teacherNo},
+            college = #{college}
+        WHERE id = #{id}
+    </update>
+
+</mapper>
