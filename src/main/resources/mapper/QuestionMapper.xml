@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.online.exam.mapper.QuestionMapper">
+
+    <!-- 查询某课程的所有题目 -->
+    <select id="findByCourseId" resultType="com.online.exam.entity.Question">
+        SELECT * FROM question WHERE course_id = #{courseId}
+    </select>
+
+    <!-- 新增题目：useGeneratedKeys 把数据库自增的 id 回填到对象的 id 字段 -->
+    <insert id="insert" parameterType="com.online.exam.entity.Question"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO question (course_id, type, title, options, answer, score)
+        VALUES (#{courseId}, #{type}, #{title}, #{options}, #{answer}, #{score})
+    </insert>
+
+    <!-- 修改题目 -->
+    <update id="update" parameterType="com.online.exam.entity.Question">
+        UPDATE question
+        SET course_id = #{courseId},
+            type = #{type},
+            title = #{title},
+            options = #{options},
+            answer = #{answer},
+            score = #{score}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除题目 -->
+    <delete id="delete">
+        DELETE FROM question WHERE id = #{id}
+    </delete>
+
+</mapper>

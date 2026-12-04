@@ -1,0 +1,15 @@
+package com.online.exam.mapper;
+
+import com.online.exam.vo.ExamRecordVO;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+@Mapper
+public interface ExamRecordMapper {
+    List<ExamRecordVO> getAllExamRecords();
+    List<ExamRecordVO> getExamHistory(@Param("studentId") Long studentId,
+                                      @Param("courseId") Long courseId);
+
+}

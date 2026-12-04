@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.online.exam.mapper.ExamRecordMapper">
+
+    <!-- 查询所有考试记录 -->
+    <select id="getAllExamRecords" resultType="com.online.exam.vo.ExamRecordVO">
+        SELECT r.id, r.student_id, r.course_id, r.student_answers, r.score, r.exam_time,
+            s.name AS student_name, s.student_no,
+            c.name AS course_name
+        FROM exam_record r
+            LEFT JOIN student s ON r.student_id = s.id
+            LEFT JOIN course c ON r.course_id = c.id
+        ORDER BY r.exam_time DESC
+
+    </select>
+
+    <!-- 查询某学生某课程的考试历史 -->
+    <select id="getExamHistory" resultType="com.online.exam.vo.ExamRecordVO">
+        SELECT r.id, r.student_id, r.course_id, r.student_answers, r.score, r.exam_time,
+               s.name AS student_name, s.student_no,
+               c.name AS course_name
+        FROM exam_record r
+                 LEFT JOIN student s ON r.student_id = s.id
+                 LEFT JOIN course c ON r.course_id = c.id
+        WHERE r.student_id = #{studentId}
+          AND r.course_id = #{courseId}
+        ORDER BY r.exam_time DESC
+    </select>
+
+</mapper>
