@@ -15,4 +15,7 @@ public interface ExamRecordMapper {
 
     ExamRecord findLatestCourse(@Param("studentId") Long studentId,
                                 @Param("courseId") Long courseId);
+
+    //插入考试记录
+    void insertExamRecord(ExamRecord examRecord);
 }

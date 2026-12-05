@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.online.exam.mapper.ExamRecordMapper">
+    <!-- 插入考试记录 -->
+    <insert id="insertExamRecord">
+        INSERT INTO exam_record (student_id, course_id, student_answers, score, exam_time)
+        VALUES (#{studentId}, #{courseId}, #{studentAnswers}, #{score}, #{examTime})
+    </insert>
 
     <!-- 查询所有考试记录 -->
     <select id="getAllExamRecords" resultType="com.online.exam.vo.ExamRecordVO">
