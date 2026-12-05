@@ -4,6 +4,7 @@ import com.online.exam.common.BusinessException;
 import com.online.exam.entity.Question;
 import com.online.exam.mapper.QuestionMapper;
 import com.online.exam.service.QuestionService;
+import com.online.exam.vo.ExamQuestionVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -46,5 +47,10 @@ public class QuestionServiceImpl implements QuestionService {
             throw new BusinessException("题目id不能为空");
         }
         questionMapper.delete(id);
+    }
+
+    @Override
+    public List<ExamQuestionVO> getExamQuestionsByCourseId(Long courseId) {
+        return questionMapper.getExamQuestionsByCourseId(courseId);
     }
 }

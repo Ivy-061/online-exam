@@ -7,6 +7,11 @@
     <select id="findByCourseId" resultType="com.online.exam.entity.Question">
         SELECT * FROM question WHERE course_id = #{courseId}
     </select>
+    <select id="getExamQuestionsByCourseId" resultType="com.online.exam.vo.ExamQuestionVO">
+        SELECT id,course_id,type,title,options,score
+        FROM question
+        WHERE course_id = #{courseId}
+    </select>
 
     <!-- 新增题目：useGeneratedKeys 把数据库自增的 id 回填到对象的 id 字段 -->
     <insert id="insert" parameterType="com.online.exam.entity.Question"

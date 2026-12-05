@@ -26,5 +26,13 @@
           AND r.course_id = #{courseId}
         ORDER BY r.exam_time DESC
     </select>
+    <select id="findLatestCourse" resultType="com.online.exam.entity.ExamRecord">
+        SELECT *
+        FROM exam_record
+        WHERE student_id = #{studentId}
+          AND course_id = #{courseId}
+        ORDER BY exam_time DESC
+        LIMIT 1
+    </select>
 
 </mapper>

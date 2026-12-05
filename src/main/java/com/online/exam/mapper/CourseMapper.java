@@ -8,4 +8,6 @@ import java.util.List;
 @Mapper
 public interface CourseMapper {
     List<Course> findByTeacherId(@Param("teacherId") Long teacherId);
+
+    List<Course> findCoursesByStudentId(@Param("studentId") Long studentId);
 }

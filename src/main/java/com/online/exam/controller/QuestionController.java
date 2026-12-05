@@ -3,6 +3,7 @@ package com.online.exam.controller;
 import com.online.exam.common.Result;
 import com.online.exam.entity.Question;
 import com.online.exam.service.QuestionService;
+import com.online.exam.vo.ExamQuestionVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,6 +21,14 @@ public class QuestionController {
         List<Question> list = questionService.getByCourseId(courseId);
         return Result.success(list);
     }
+    //查询某课程不含答案的考试题目(学生端用)
+    @GetMapping("/course/{courseId}/exam-questions")
+    public Result<List<ExamQuestionVO>> getExamQuestionsByCourseId(@PathVariable Long courseId) {
+        List<ExamQuestionVO> list = questionService.getExamQuestionsByCourseId(courseId);
+        return Result.success(list);
+    }
+
+
 
     //新增题目
     @PostMapping("/question")

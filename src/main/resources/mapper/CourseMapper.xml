@@ -6,4 +6,10 @@
     <select id="findByTeacherId" resultType="com.online.exam.entity.Course">
         SELECT * FROM course WHERE teacher_id = #{teacherId}
     </select>
+    <select id="findCoursesByStudentId" resultType="com.online.exam.entity.Course">
+        SELECT c.id,c.name,c.teacher_id
+        FROM  student_course sc
+        JOIN course c ON sc.course_id = c.id
+        WHERE sc.student_id = #{studentId}
+    </select>
 </mapper>

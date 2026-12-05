@@ -3,8 +3,11 @@ package com.online.exam.controller;
 import com.online.exam.common.Result;
 import com.online.exam.entity.Student;
 import com.online.exam.service.StudentService;
+import com.online.exam.vo.StudentCourseVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -22,5 +25,11 @@ public class StudentController {
     public Result<Boolean> updateStudent(@RequestBody Student student) {
         studentService.updateStudent(student);
         return Result.success(true);
+    }
+    //查询学生选课列表（附带考试状态：是否考过，最新成绩）
+    @GetMapping("/student/{studentId}/courses")
+    public Result<List<StudentCourseVO>> getSelectedCourses(@PathVariable Long studentId) {
+        List<StudentCourseVO> list = studentService.getSelectedCourses(studentId);
+        return Result.success(list);
     }
 }
