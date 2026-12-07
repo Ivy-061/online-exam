@@ -46,13 +46,13 @@ public class StudentServiceImpl implements StudentService {
         //查询学生选课列表（联表student_course+course）
         List<Course> courses = courseMapper.findCoursesByStudentId(studentId);
         List<StudentCourseVO> result = new ArrayList<>();
-        //对于每一门课，查询最新一条考试记录，组装考试状态
+        //组装考试状态
         for(Course course : courses){
             StudentCourseVO vo = new StudentCourseVO();
             vo.setId(course.getId());
             vo.setName(course.getName());
             vo.setTeacherId(course.getTeacherId());
-            //查询最新一条考试记录(按考试时间降序取第一条)
+            //查询最新一条考试记录
             ExamRecord latestRecord = examRecordMapper.findLatestCourse(studentId,course.getId());
             if(latestRecord != null){
                 vo.setHasExam(true);

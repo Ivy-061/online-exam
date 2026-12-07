@@ -4,7 +4,7 @@
 
 <mapper namespace="com.online.exam.mapper.AccountMapper">
 
-    <select id="findByUsernameAndPassword" resultType="Account">
+    <select id="findByUsernameAndPassword" resultType="com.online.exam.entity.Account">
             SELECT id,username,password,role
             FROM account
             WHERE username = #{username}

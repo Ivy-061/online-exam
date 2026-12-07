@@ -31,6 +31,7 @@
           AND r.course_id = #{courseId}
         ORDER BY r.exam_time DESC
     </select>
+    <!-- 查询某学生某课程的最新考试记录 -->
     <select id="findLatestCourse" resultType="com.online.exam.entity.ExamRecord">
         SELECT *
         FROM exam_record

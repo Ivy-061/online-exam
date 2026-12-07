@@ -7,8 +7,6 @@ import java.util.List;
 
 public interface QuestionService {
 
-    List<Question> getByCourseId(Long courseId);
-
     Question addQuestion(Question question);
 
     void update(Question question);
@@ -16,4 +14,6 @@ public interface QuestionService {
     void delete(Long id);
     //查询某课程不含答案的考试题目
     List<ExamQuestionVO> getExamQuestionsByCourseId(Long courseId);
+    //查询某课程所有题目(含答案)
+    List<Question> getQuestionsByCourseId(Long courseId);
 }

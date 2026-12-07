@@ -18,7 +18,7 @@ public class QuestionServiceImpl implements QuestionService {
 
 
     @Override
-    public List<Question> getByCourseId(Long courseId) {
+    public List<Question> getQuestionsByCourseId(Long courseId) {
         return questionMapper.findByCourseId(courseId);
     }
 

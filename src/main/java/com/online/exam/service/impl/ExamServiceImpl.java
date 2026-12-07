@@ -53,6 +53,7 @@ public class ExamServiceImpl implements ExamService {
         record.setScore(score);
         record.setCourseId(dto.getCourseId());
         record.setExamTime(LocalDateTime.now());
+        //把学生的答案转换为json字符串
         try{
             record.setStudentAnswers(objectMapper.writeValueAsString(dto.getAnswers()));
         } catch(JsonProcessingException e){
@@ -74,10 +75,12 @@ public class ExamServiceImpl implements ExamService {
         //按逗号拆开、去空格、排序()
         List<String> AnswerStudent = new ArrayList<>(Arrays.asList(studentAnswer.split(",")));
         List<String> AnswerCorrect = new ArrayList<>(Arrays.asList(correctAnswer.split(",")));
+
         AnswerStudent.replaceAll(String::trim);
         AnswerCorrect.replaceAll(String::trim);
         Collections.sort(AnswerStudent);
         Collections.sort(AnswerCorrect);
+
         return AnswerStudent.equals(AnswerCorrect);
     }
 }

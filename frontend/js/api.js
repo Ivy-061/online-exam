@@ -18,7 +18,7 @@ async function pingBackend() {
 function updateModeBanner() {
   const el = document.getElementById('modeBanner');
   if (el) {
-    el.style.display = 'block';
+    el.style.display = 'none';
     el.textContent = USE_MOCK ? '当前为【演示数据模式】，启动后端后将自动切换为真实接口' : '当前为【真实接口模式】';
   }
 }

@@ -27,10 +27,10 @@ public class AuthServiceImpl implements AuthService {
         //查account表是否有该用户
         Account account = accountMapper.findByUsernameAndPassword(
                 request.getUsername(), request.getPassword());
-        //如果没有该用户，抛出业务异常
         if (account == null) {
             throw new BusinessException("用户名或密码错误");
         }
+
         //根据角色查询用户信息
         LoginVO vo = new LoginVO();
         vo.setAccountId(account.getId());

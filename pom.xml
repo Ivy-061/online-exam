@@ -54,6 +54,13 @@
             <optional>true</optional>
         </dependency>
 
+        <!-- 接口文档: knife4j (基于 OpenAPI3, 自带中文增强文档界面, 内部已传递依赖 springdoc) -->
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-openapi3-jakarta-spring-boot-starter</artifactId>
+            <version>4.4.0</version>
+        </dependency>
+
         <!-- 热部署, 改代码自动重启 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
