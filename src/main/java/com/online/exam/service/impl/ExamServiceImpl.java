@@ -31,7 +31,7 @@ public class ExamServiceImpl implements ExamService {
 
     @Override
     public ExamSubmitVO submitExam(ExamSubmitDTO dto) {
-        //查询这门课所有题目（含正确答案）
+        //查询这门课所有题目
         List<Question> questions = questionMapper.findByCourseId(dto.getCourseId());
         if(questions.isEmpty()){
             throw new IllegalArgumentException("该课程没有题目");
@@ -41,19 +41,20 @@ public class ExamServiceImpl implements ExamService {
         int totalScore = 0;
         for(Question q : questions){
             totalScore += q.getScore();
-            //学生的答案：key是题目id(字符串),所以要把q.getId()转换为字符串
+
             String studentAnswer = dto.getAnswers().get(String.valueOf(q.getId()));
+
             if(sameAnswer(studentAnswer, q.getAnswer())){
                 score += q.getScore();
             }
         }
-        //组装考试记录并且入库
+        //组装考试记录
         ExamRecord record = new ExamRecord();
         record.setStudentId(dto.getStudentId());
         record.setScore(score);
         record.setCourseId(dto.getCourseId());
         record.setExamTime(LocalDateTime.now());
-        //把学生的答案转换为json字符串
+
         try{
             record.setStudentAnswers(objectMapper.writeValueAsString(dto.getAnswers()));
         } catch(JsonProcessingException e){
@@ -66,13 +67,12 @@ public class ExamServiceImpl implements ExamService {
         vo.setTotalScore(totalScore);
         return vo;
     }
-    /**
-     * 判断学生答案是否与正确答案相同
-     */
+
+
     private boolean sameAnswer(String studentAnswer, String correctAnswer) {
         if (studentAnswer == null && correctAnswer == null) return true;
         if (studentAnswer == null || correctAnswer == null) return false;
-        //按逗号拆开、去空格、排序()
+
         List<String> AnswerStudent = new ArrayList<>(Arrays.asList(studentAnswer.split(",")));
         List<String> AnswerCorrect = new ArrayList<>(Arrays.asList(correctAnswer.split(",")));
 

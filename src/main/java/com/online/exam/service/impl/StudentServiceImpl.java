@@ -43,7 +43,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<StudentCourseVO> getSelectedCourses(Long studentId) {
-        //查询学生选课列表（联表student_course+course）
+        //联表查询学生选课列表
         List<Course> courses = courseMapper.findCoursesByStudentId(studentId);
         List<StudentCourseVO> result = new ArrayList<>();
         //组装考试状态
