@@ -4,17 +4,9 @@
 // USE_MOCK = false : 调用后端真实接口 http://localhost:8080
 // 启动时会自动探测后端是否在线，在线则自动切到真实接口
 // ============================================================
-const API_BASE = 'http://localhost:8080/api';
+const API_BASE = '/api';
 let USE_MOCK = true;
 
-// 后端健康探测：能连上就用真实接口
-async function pingBackend() {
-  try {
-    const res = await fetch(API_BASE + '/ping', { method: 'GET' });
-    if (res.ok) { USE_MOCK = false; }
-  } catch (e) { /* 连不上，保持 mock */ }
-  updateModeBanner();
-}
 function updateModeBanner() {
   const el = document.getElementById('modeBanner');
   if (el) {
@@ -22,7 +14,16 @@ function updateModeBanner() {
     el.textContent = USE_MOCK ? '当前为【演示数据模式】，启动后端后将自动切换为真实接口' : '当前为【真实接口模式】';
   }
 }
-document.addEventListener('DOMContentLoaded', pingBackend);
+
+// 后端健康探测：api.js 加载时立即开始，所有接口调用前都会等待它完成。
+// 这样可避免"页面初始化数据请求抢先于探测完成"，导致误走 mock 数据的竞态问题。
+const _ready = (async () => {
+  try {
+    const res = await fetch(API_BASE + '/ping', { method: 'GET' });
+    if (res.ok) USE_MOCK = false;
+  } catch (e) { /* 连不上，保持 mock */ }
+  updateModeBanner();
+})();
 
 // 统一请求真实后端
 async function http(url, options = {}) {
@@ -168,3 +169,9 @@ const API = {
     return http('/exam/submit', { method: 'POST', body: JSON.stringify({ studentId, courseId, answers }) });
   },
 };
+
+// 所有接口调用前先等待探测完成，确保 USE_MOCK 已是最终值，再决定走 mock 还是真实接口
+const _apiImpl = { ...API };
+for (const key of Object.keys(_apiImpl)) {
+  API[key] = async (...args) => { await _ready; return _apiImpl[key](...args); };
+}

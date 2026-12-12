@@ -11,8 +11,8 @@
     <div class="sidebar">
       <div class="logo">在线考试系统</div>
       <div class="menu">
-        <div class="menu-item active" data-tab="profile">个人信息</div>
-        <div class="menu-item" data-tab="exam">考试</div>
+        <div class="menu-item active" data-tab="profile">👤 个人信息</div>
+        <div class="menu-item" data-tab="exam">📝 考试</div>
       </div>
       <div class="logout"><button class="btn btn-default" onclick="logout()">退出登录</button></div>
     </div>
@@ -24,20 +24,29 @@
 
       <!-- 板块1：个人信息 -->
       <div id="tab-profile" class="tab-content">
-        <div class="card">
-          <h4>个人信息（仅可修改保存）</h4>
-          <div class="form-row"><label>姓名</label><input type="text" id="s_name"></div>
-          <div class="form-row"><label>性别</label>
-            <select id="s_gender"><option value="男">男</option><option value="女">女</option></select>
+        <div class="profile-header card">
+          <div class="avatar" id="s_avatar">—</div>
+          <div class="profile-info">
+            <div class="profile-name" id="s_profileName">加载中...</div>
+            <div class="profile-meta"><span class="tag tag-orange">学生</span>学号：<span id="s_profileNo">—</span></div>
           </div>
-          <div class="form-row"><label>手机号</label><input type="text" id="s_phone"></div>
-          <div class="form-row"><label>学号</label><input type="text" id="s_studentNo" readonly></div>
-          <div class="form-row"><label>所在学院</label><input type="text" id="s_college"></div>
-          <div class="form-row"><label></label><button class="btn btn-primary" onclick="saveStudent()">保存修改</button></div>
+        </div>
+        <div class="card">
+          <h4>个人信息</h4>
+          <div class="info-grid">
+            <div class="form-row"><label>姓名</label><input type="text" id="s_name"></div>
+            <div class="form-row"><label>性别</label>
+              <select id="s_gender"><option value="男">男</option><option value="女">女</option></select>
+            </div>
+            <div class="form-row"><label>手机号</label><input type="text" id="s_phone"></div>
+            <div class="form-row"><label>学号</label><input type="text" id="s_studentNo" readonly></div>
+            <div class="form-row"><label>所在学院</label><input type="text" id="s_college"></div>
+          </div>
+          <div class="text-center mt-20"><button class="btn btn-primary" onclick="saveStudent()">保存修改</button></div>
         </div>
         <div class="card">
           <h4>所选课程</h4>
-          <div id="s_courseList"></div>
+          <div class="course-tags" id="s_courseList"></div>
         </div>
       </div>
 
@@ -67,6 +76,7 @@
         <div id="examResultView" style="display:none;">
           <div class="card text-center">
             <h4>交卷成功</h4>
+            <div class="result-msg" id="resultMsg"></div>
             <div>本次考试成绩</div>
             <div class="score-big" id="resultScore">0</div>
             <div class="muted" id="resultTotal"></div>
@@ -104,6 +114,9 @@
 
     (async function loadProfile() {
       student = await API.getStudentByAccount(user.accountId);
+      document.getElementById('s_avatar').textContent = student.name.charAt(0);
+      document.getElementById('s_profileName').textContent = student.name;
+      document.getElementById('s_profileNo').textContent = student.studentNo;
       document.getElementById('s_name').value = student.name;
       document.getElementById('s_gender').value = student.gender;
       document.getElementById('s_phone').value = student.phone;
@@ -124,6 +137,8 @@
       await API.updateStudent(student);
       user.name = student.name; localStorage.setItem('user', JSON.stringify(user));
       document.getElementById('userName').textContent = student.name;
+      document.getElementById('s_avatar').textContent = student.name.charAt(0);
+      document.getElementById('s_profileName').textContent = student.name;
       alert('保存成功');
     }
 
@@ -135,7 +150,7 @@
           <div class="c-name">${c.name}</div>
           <div class="c-meta">
             ${c.hasExam
-              ? `<span class="tag tag-gray">已考</span> 最新成绩：<span class="c-score">${c.latestScore}</span>分`
+              ? `<span class="tag tag-gray">已考</span> 最新成绩：<span class="c-score" style="color:${c.latestScore >= 60 ? 'var(--success)' : 'var(--danger)'}">${c.latestScore}</span>分`
               : `<span class="tag tag-blue">未考</span>`}
           </div>
           ${c.hasExam
@@ -189,7 +204,11 @@
       const result = await API.submitExam(student.id, doingCourseId, answers);
       document.getElementById('examDoingView').style.display = 'none';
       document.getElementById('examResultView').style.display = 'block';
-      document.getElementById('resultScore').textContent = result.score;
+      const scoreEl = document.getElementById('resultScore');
+      scoreEl.textContent = result.score;
+      const passed = result.totalScore > 0 && result.score >= result.totalScore * 0.6;
+      scoreEl.className = 'score-big ' + (passed ? 'score-pass' : 'score-fail');
+      document.getElementById('resultMsg').textContent = passed ? '🎉 恭喜，考试及格！' : '😢 很遗憾，未及格，继续加油！';
       document.getElementById('resultTotal').textContent = `满分：${result.totalScore} 分`;
     }
   </script>

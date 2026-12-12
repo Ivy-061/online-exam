@@ -11,9 +11,9 @@
     <div class="sidebar">
       <div class="logo">在线考试系统</div>
       <div class="menu">
-        <div class="menu-item active" data-tab="profile">个人信息</div>
-        <div class="menu-item" data-tab="courses">考试课程列表</div>
-        <div class="menu-item" data-tab="records">考试情况</div>
+        <div class="menu-item active" data-tab="profile">👤 个人信息</div>
+        <div class="menu-item" data-tab="courses">📚 考试课程列表</div>
+        <div class="menu-item" data-tab="records">📊 考试情况</div>
       </div>
       <div class="logout"><button class="btn btn-default" onclick="logout()">退出登录</button></div>
     </div>
@@ -25,20 +25,29 @@
 
       <!-- 板块1：个人信息 -->
       <div id="tab-profile" class="tab-content">
+        <div class="profile-header card">
+          <div class="avatar" id="t_avatar">—</div>
+          <div class="profile-info">
+            <div class="profile-name" id="t_profileName">加载中...</div>
+            <div class="profile-meta"><span class="tag tag-blue">教师</span>工号：<span id="t_profileNo">—</span></div>
+          </div>
+        </div>
         <div class="card">
           <h4>个人信息</h4>
-          <div class="form-row"><label>姓名</label><input type="text" id="t_name"></div>
-          <div class="form-row"><label>性别</label>
-            <select id="t_gender"><option value="男">男</option><option value="女">女</option></select>
+          <div class="info-grid">
+            <div class="form-row"><label>姓名</label><input type="text" id="t_name"></div>
+            <div class="form-row"><label>性别</label>
+              <select id="t_gender"><option value="男">男</option><option value="女">女</option></select>
+            </div>
+            <div class="form-row"><label>手机号</label><input type="text" id="t_phone"></div>
+            <div class="form-row"><label>工号</label><input type="text" id="t_teacherNo" readonly></div>
+            <div class="form-row"><label>所在学院</label><input type="text" id="t_college"></div>
           </div>
-          <div class="form-row"><label>手机号</label><input type="text" id="t_phone"></div>
-          <div class="form-row"><label>工号</label><input type="text" id="t_teacherNo" readonly></div>
-          <div class="form-row"><label>所在学院</label><input type="text" id="t_college"></div>
-          <div class="form-row"><label></label><button class="btn btn-primary" onclick="saveTeacher()">保存修改</button></div>
+          <div class="text-center mt-20"><button class="btn btn-primary" onclick="saveTeacher()">保存修改</button></div>
         </div>
         <div class="card">
           <h4>教授课程</h4>
-          <div id="t_courseList"></div>
+          <div class="course-tags" id="t_courseList"></div>
         </div>
       </div>
 
@@ -147,6 +156,9 @@
     // 加载个人信息
     (async function loadProfile() {
       teacher = await API.getTeacherByAccount(user.accountId);
+      document.getElementById('t_avatar').textContent = teacher.name.charAt(0);
+      document.getElementById('t_profileName').textContent = teacher.name;
+      document.getElementById('t_profileNo').textContent = teacher.teacherNo;
       document.getElementById('t_name').value = teacher.name;
       document.getElementById('t_gender').value = teacher.gender;
       document.getElementById('t_phone').value = teacher.phone;
@@ -167,6 +179,8 @@
       await API.updateTeacher(teacher);
       user.name = teacher.name; localStorage.setItem('user', JSON.stringify(user));
       document.getElementById('userName').textContent = teacher.name;
+      document.getElementById('t_avatar').textContent = teacher.name.charAt(0);
+      document.getElementById('t_profileName').textContent = teacher.name;
       alert('保存成功');
     }
 
@@ -275,7 +289,7 @@
           <td>${r.studentName}</td>
           <td>${r.studentNo}</td>
           <td>${r.courseName}</td>
-          <td><span class="tag tag-green">${r.score}分</span></td>
+          <td><span class="tag ${r.score >= 60 ? 'tag-green' : 'tag-red'}">${r.score}分</span></td>
           <td>${r.examTime}</td>
           <td><button class="btn btn-default" onclick="showHistory(${r.studentId},${r.courseId},'${r.studentName}','${r.courseName}')">查看历史</button></td>
         </tr>`).join('') : '<tr><td colspan="6" class="text-center muted">暂无考试记录</td></tr>';
@@ -284,7 +298,7 @@
       const list = await API.getExamHistory(studentId, courseId);
       document.getElementById('historyTitle').textContent = `${sName} - ${cName} 历次考试成绩（共${list.length}次）`;
       document.getElementById('historyTbody').innerHTML = list.length ? list.map((r, i) => `
-        <tr><td>第${i + 1}次</td><td><span class="tag tag-green">${r.score}分</span></td><td>${r.examTime}</td></tr>
+        <tr><td>第${i + 1}次</td><td><span class="tag ${r.score >= 60 ? 'tag-green' : 'tag-red'}">${r.score}分</span></td><td>${r.examTime}</td></tr>
       `).join('') : '<tr><td colspan="3" class="text-center muted">无记录</td></tr>';
       document.getElementById('historyModal').style.display = 'flex';
     }
