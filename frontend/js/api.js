@@ -99,15 +99,17 @@ const API = {
   },
 
   // ---- 教师：考试情况 ----
-  async getAllExamRecords() {
+  async getAllExamRecords(teacherId) {
     if (USE_MOCK) {
-      return MOCK.examRecords.map(r => {
+      // 只取当前教师所授课程的考试记录
+      const myCourseIds = MOCK.courses.filter(c => c.teacherId === teacherId).map(c => c.id);
+      return MOCK.examRecords.filter(r => myCourseIds.includes(r.courseId)).map(r => {
         const s = MOCK.students.find(s => s.id === r.studentId);
         const c = MOCK.courses.find(c => c.id === r.courseId);
         return { ...r, studentName: s ? s.name : '', studentNo: s ? s.studentNo : '', courseName: c ? c.name : '' };
       });
     }
-    return http('/teacher/exam-records');
+    return http(`/teacher/exam-records?teacherId=${teacherId}`);
   },
   async getExamHistory(studentId, courseId) {
     if (USE_MOCK) {

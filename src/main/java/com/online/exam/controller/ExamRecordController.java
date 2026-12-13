@@ -20,11 +20,11 @@ public class ExamRecordController {
     @Autowired
     private ExamRecordService examRecordService;
 
-    //查询所有考试记录（联表带学生姓名学号课程名）
-    @Operation(summary = "查询所有考试记录", description = "查询全部考试记录，联表带出学生姓名、学号、课程名")
+    //查询当前教师所授课程的考试记录
+    @Operation(summary = "查询当前教师的考试记录", description = "查询指定教师所教授课程的全部考试记录，联表带出学生姓名、学号、课程名")
     @GetMapping("/teacher/exam-records")
-    public Result<List<ExamRecordVO>> getAllExamRecords() {
-        List<ExamRecordVO> examRecords = examRecordService.getAllExamRecords();
+    public Result<List<ExamRecordVO>> getAllExamRecords(@RequestParam Long teacherId) {
+        List<ExamRecordVO> examRecords = examRecordService.getAllExamRecords(teacherId);
         return Result.success(examRecords);
     }
 

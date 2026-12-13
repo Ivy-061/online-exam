@@ -87,6 +87,18 @@
     </div>
   </div>
 
+  <!-- 通用确认弹窗 -->
+  <div id="confirmModal" class="modal-mask" style="display:none;">
+    <div class="modal confirm-modal">
+      <h4>操作确认</h4>
+      <div class="confirm-msg" id="confirmMsg"></div>
+      <div class="modal-footer">
+        <button class="btn btn-default" id="confirmCancelBtn">取消</button>
+        <button class="btn btn-primary" id="confirmOkBtn">确定</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/mock.js"></script>
   <script src="js/api.js"></script>
   <script>
@@ -97,6 +109,7 @@
     let doingQuestions = [];
 
     document.getElementById('userName').textContent = user.name;
+    document.querySelector('.user-info').dataset.initial = user.name.charAt(0);
 
     document.querySelectorAll('.menu-item').forEach(item => {
       item.onclick = () => {
@@ -111,6 +124,23 @@
     });
 
     function logout() { localStorage.removeItem('user'); location.href = 'index.html'; }
+
+    // 通用确认弹窗（替代浏览器原生 confirm），返回 Promise<boolean>
+    function showConfirm(msg, options) {
+      options = options || {};
+      return new Promise(resolve => {
+        document.getElementById('confirmMsg').textContent = msg;
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        okBtn.textContent = options.okText || '确定';
+        okBtn.className = 'btn ' + (options.danger ? 'btn-danger' : 'btn-primary');
+        const modal = document.getElementById('confirmModal');
+        modal.style.display = 'flex';
+        const done = val => { modal.style.display = 'none'; okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
+        okBtn.onclick = () => done(true);
+        cancelBtn.onclick = () => done(false);
+      });
+    }
 
     (async function loadProfile() {
       student = await API.getStudentByAccount(user.accountId);
@@ -147,6 +177,7 @@
       const list = await API.getStudentCoursesWithStatus(student.id);
       document.getElementById('examCourseGrid').innerHTML = list.map(c => `
         <div class="course-card">
+          <div class="c-icon">📝</div>
           <div class="c-name">${c.name}</div>
           <div class="c-meta">
             ${c.hasExam
@@ -160,7 +191,7 @@
     }
 
     async function startExam(courseId, name) {
-      if (!confirm(`确定开始【${name}】考试？`)) return;
+      if (!await showConfirm(`确定开始【${name}】考试？`)) return;
       doingCourseId = courseId;
       doingQuestions = await API.getExamQuestions(courseId);
       document.getElementById('examCourseView').style.display = 'none';
@@ -193,7 +224,7 @@
     }
 
     async function submitExam() {
-      if (!confirm('确定提交试卷？提交后将不能修改')) return;
+      if (!await showConfirm('确定提交试卷？提交后将不能修改')) return;
       const answers = {};
       doingQuestions.forEach(q => {
         const checked = document.querySelectorAll(`input[name="q_${q.id}"]:checked`);
@@ -208,7 +239,9 @@
       scoreEl.textContent = result.score;
       const passed = result.totalScore > 0 && result.score >= result.totalScore * 0.6;
       scoreEl.className = 'score-big ' + (passed ? 'score-pass' : 'score-fail');
-      document.getElementById('resultMsg').textContent = passed ? '🎉 恭喜，考试及格！' : '😢 很遗憾，未及格，继续加油！';
+      const resultMsg = document.getElementById('resultMsg');
+      resultMsg.textContent = passed ? '🎉 恭喜，考试及格！' : '😢 很遗憾，未及格，继续加油！';
+      resultMsg.className = 'result-msg ' + (passed ? 'pass' : 'fail');
       document.getElementById('resultTotal').textContent = `满分：${result.totalScore} 分`;
     }
   </script>

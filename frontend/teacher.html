@@ -80,10 +80,7 @@
       <div id="tab-records" class="tab-content" style="display:none;">
         <div class="card">
           <h4>所有考生考试成绩</h4>
-          <table>
-            <thead><tr><th>姓名</th><th>学号</th><th>考试科目</th><th>成绩</th><th>考试时间</th><th>操作</th></tr></thead>
-            <tbody id="recordTbody"></tbody>
-          </table>
+          <div id="recordList"></div>
         </div>
       </div>
     </div>
@@ -127,6 +124,18 @@
     </div>
   </div>
 
+  <!-- 通用确认弹窗 -->
+  <div id="confirmModal" class="modal-mask" style="display:none;">
+    <div class="modal confirm-modal">
+      <h4>操作确认</h4>
+      <div class="confirm-msg" id="confirmMsg"></div>
+      <div class="modal-footer">
+        <button class="btn btn-default" id="confirmCancelBtn">取消</button>
+        <button class="btn btn-primary" id="confirmOkBtn">确定</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/mock.js"></script>
   <script src="js/api.js"></script>
   <script>
@@ -136,6 +145,7 @@
     let currentCourseId = null;
 
     document.getElementById('userName').textContent = user.name;
+    document.querySelector('.user-info').dataset.initial = user.name.charAt(0);
 
     // 菜单切换
     document.querySelectorAll('.menu-item').forEach(item => {
@@ -152,6 +162,23 @@
     });
 
     function logout() { localStorage.removeItem('user'); location.href = 'index.html'; }
+
+    // 通用确认弹窗（替代浏览器原生 confirm），返回 Promise<boolean>
+    function showConfirm(msg, options) {
+      options = options || {};
+      return new Promise(resolve => {
+        document.getElementById('confirmMsg').textContent = msg;
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        okBtn.textContent = options.okText || '确定';
+        okBtn.className = 'btn ' + (options.danger ? 'btn-danger' : 'btn-primary');
+        const modal = document.getElementById('confirmModal');
+        modal.style.display = 'flex';
+        const done = val => { modal.style.display = 'none'; okBtn.onclick = null; cancelBtn.onclick = null; resolve(val); };
+        okBtn.onclick = () => done(true);
+        cancelBtn.onclick = () => done(false);
+      });
+    }
 
     // 加载个人信息
     (async function loadProfile() {
@@ -188,6 +215,7 @@
     function renderCourseGrid(courses) {
       document.getElementById('courseGrid').innerHTML = courses.map(c => `
         <div class="course-card" onclick="enterCourse(${c.id},'${c.name}')">
+          <div class="c-icon">📚</div>
           <div class="c-name">${c.name}</div>
           <div class="c-meta">点击进入管理考题</div>
         </div>`).join('');
@@ -277,22 +305,58 @@
       closeQuestionModal(); loadQuestions();
     }
     async function delQuestion(id) {
-      if (!confirm('确定删除此题？')) return;
+      if (!await showConfirm('确定删除此题？删除后不可恢复', { danger: true, okText: '确认删除' })) return;
       await API.deleteQuestion(id); loadQuestions();
     }
 
-    // 考试情况
+    // 考试情况（按课程分组展示；只查当前教师所授课程的记录，前端做分组聚合）
     async function loadRecords() {
-      const list = await API.getAllExamRecords();
-      document.getElementById('recordTbody').innerHTML = list.length ? list.map(r => `
-        <tr>
-          <td>${r.studentName}</td>
-          <td>${r.studentNo}</td>
-          <td>${r.courseName}</td>
-          <td><span class="tag ${r.score >= 60 ? 'tag-green' : 'tag-red'}">${r.score}分</span></td>
-          <td>${r.examTime}</td>
-          <td><button class="btn btn-default" onclick="showHistory(${r.studentId},${r.courseId},'${r.studentName}','${r.courseName}')">查看历史</button></td>
-        </tr>`).join('') : '<tr><td colspan="6" class="text-center muted">暂无考试记录</td></tr>';
+      const list = await API.getAllExamRecords(teacher.id);
+      const box = document.getElementById('recordList');
+      if (!list.length) {
+        box.innerHTML = '<div class="text-center muted" style="padding:30px 0;">暂无考试记录</div>';
+        return;
+      }
+      // 按课程名分组，保持课程首次出现的顺序
+      const groupMap = {};
+      const order = [];
+      list.forEach(r => {
+        if (!groupMap[r.courseName]) { groupMap[r.courseName] = []; order.push(r.courseName); }
+        groupMap[r.courseName].push(r);
+      });
+      box.innerHTML = order.map(cName => {
+        const rows = groupMap[cName];
+        const scores = rows.map(r => r.score);
+        const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+        const passRate = ((scores.filter(s => s >= 60).length / rows.length) * 100).toFixed(0);
+        const max = Math.max(...scores);
+        const studentCount = new Set(rows.map(r => r.studentId)).size;
+        return `
+          <div class="record-group">
+            <div class="rg-head">
+              <span class="rg-title">📘 ${cName}</span>
+              <span class="rg-stats">
+                <span class="stat-chip">参考 ${studentCount} 人 / ${rows.length} 次</span>
+                <span class="stat-chip">平均分 ${avg}</span>
+                <span class="stat-chip">最高分 ${max}</span>
+                <span class="stat-chip ${passRate >= 60 ? 'chip-green' : 'chip-red'}">及格率 ${passRate}%</span>
+              </span>
+            </div>
+            <table>
+              <thead><tr><th>姓名</th><th>学号</th><th>成绩</th><th>考试时间</th><th>操作</th></tr></thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td>${r.studentName}</td>
+                    <td>${r.studentNo}</td>
+                    <td><span class="tag ${r.score >= 60 ? 'tag-green' : 'tag-red'}">${r.score}分</span></td>
+                    <td>${r.examTime}</td>
+                    <td><button class="btn btn-default" onclick="showHistory(${r.studentId},${r.courseId},'${r.studentName}','${r.courseName}')">查看历史</button></td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }).join('');
     }
     async function showHistory(studentId, courseId, sName, cName) {
       const list = await API.getExamHistory(studentId, courseId);

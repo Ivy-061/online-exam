@@ -14,8 +14,8 @@ public class ExamRecordServiceImpl implements ExamRecordService {
     private ExamRecordMapper examRecordMapper;
 
     @Override
-    public List<ExamRecordVO> getAllExamRecords() {
-        return examRecordMapper.getAllExamRecords();
+    public List<ExamRecordVO> getAllExamRecords(Long teacherId) {
+        return examRecordMapper.getAllExamRecords(teacherId);
     }
 
     @Override

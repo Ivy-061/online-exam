@@ -9,7 +9,7 @@ import java.util.List;
 
 @Mapper
 public interface ExamRecordMapper {
-    List<ExamRecordVO> getAllExamRecords();
+    List<ExamRecordVO> getAllExamRecords(@Param("teacherId") Long teacherId);
     List<ExamRecordVO> getExamHistory(@Param("studentId") Long studentId,
                                       @Param("courseId") Long courseId);
 
